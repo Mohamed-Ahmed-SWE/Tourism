@@ -2,7 +2,7 @@
 
 This website helps tourists to explore places in Egypt and plan their trips.
 
-Visitors can browse attractions, book tickets and write reviews.
+Visitors can browse attractions, book tickets and write reviews. Staff manage the site from an admin panel, and a REST API serves the mobile app.
 
 <div align="center">
   <img src="https://i.postimg.cc/4djrcJXx/logo.png" alt="Starter kit logo" width="200"/>
