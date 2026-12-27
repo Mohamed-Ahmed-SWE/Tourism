@@ -1,3 +1,9 @@
+# Tourism Website
+
+This website helps tourists to explore places in Egypt and plan their trips.
+
+Visitors can browse attractions, book tickets and write reviews.
+
 <div align="center">
   <img src="https://i.postimg.cc/4djrcJXx/logo.png" alt="Starter kit logo" width="200"/>
 
