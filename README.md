@@ -4,181 +4,110 @@ This website helps tourists to explore places in Egypt and plan their trips.
 
 Visitors can browse attractions, book tickets and write reviews. Staff manage the site from an admin panel, and a REST API serves the mobile app.
 
-<div align="center">
-  <img src="https://i.postimg.cc/4djrcJXx/logo.png" alt="Starter kit logo" width="200"/>
+![Home page](docs/home.png)
 
-  [![Latest Version on Packagist](https://img.shields.io/packagist/v/riodwanto/superduper-filament-starter-kit.svg?style=flat-square)](https://packagist.org/packages/riodwanto/superduper-filament-starter-kit)
-  [![Laravel](https://github.com/riodwanto/superduper-filament-starter-kit/actions/workflows/laravel.yml/badge.svg)](https://github.com/riodwanto/superduper-filament-starter-kit/actions/workflows/laravel.yml)
-    [![Total Downloads](https://img.shields.io/packagist/dt/riodwanto/superduper-filament-starter-kit.svg?style=flat-square)](https://packagist.org/packages/riodwanto/superduper-filament-starter-kit)
-</div>
+## Demo
 
-<p align="center">
-    A starting point to create your next Filament 3 💡 app. With pre-installed plugins, pre-configured, and custom page. So you don't start all over again.
-</p>
+[Watch the demo video](docs/demo.mp4)
 
-#### Features
+## What it does
 
-- 🛡 [Filament Shield](#plugins-used) for managing role access
-- 👨🏻‍🦱 customizable profile page from [Filament Breezy](#plugins-used)
-- 🌌 Managable media with [Filament Spatie Media](#plugins-used)
-- 🖼 Theme settings for changing panel color
-- 💌 Setting mail on the fly in Mail settings
-- 🅻 Lang Generator
-- Etc..
+- **Tourists** search places, add visits to a cart, book tickets and write reviews.
+- **Trip planner:** build a trip day by day, share it, or copy a public one.
+- **Tickets** have a QR code. Staff scan it, and it works once, on the visit date only.
+- **Admins** manage places, tickets, articles, users and roles from the admin panel.
+- **REST API** for the mobile app: see [api-documentation.md](api-documentation.md).
 
-#### Latest update
+## Pictures
 
-##### Version: v1.15.xx
+| Place | Cart |
+|---|---|
+| ![Place page](docs/place.png) | ![Cart](docs/cart.png) |
 
-- Add *opcodesio/log-viewer*
-- Add new plugins
-- Bugs fix & Improvement
-- Etc
+| Ticket | Trip planner |
+|---|---|
+| ![Ticket](docs/ticket.png) | ![Trip planner](docs/trip.png) |
 
-[Version Releases](https://github.com/riodwanto/superduper-filament-starter-kit/releases)
+| Admin panel | Phone |
+|---|---|
+| ![Admin panel](docs/admin.png) | <img src="docs/phone.png" alt="Phone" width="240"> |
 
-*Sadly, Filament Multi-Tenancy will not be included in this starter kit. This repository will focus on improvements for non-multi-tenants, since many rooms should be improved.*
+The pictures show sample data only.
 
-<a href="https://buymeacoffee.com/riodewanto" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
+## How it works
 
-#### Getting Started
-
-Create project with this composer command:
-
-```bash
-composer create-project riodwanto/superduper-filament-starter-kit
+```mermaid
+flowchart LR
+    T[Tourist] --> W[Website]
+    M[Mobile app] --> A[REST API]
+    S[Admin] --> P[Admin panel]
+    W --> L[Laravel app]
+    A --> L
+    P --> L
+    L --> D[(MySQL)]
 ```
 
-Setup your env:
+Built with Laravel 11, Filament 3, Sanctum, Tailwind CSS and MySQL.
+
+## Run it
+
+You need PHP 8.2 or newer (with `intl`, `gd`, `exif`, `zip`), Composer, Node.js and MySQL.
+
+1. Get the code and the libraries:
+
+   ```bash
+   git clone https://github.com/Mohamed-Ahmed-SWE/Tourism.git
+   cd Tourism
+   composer install
+   npm install && npm run build
+   ```
+
+2. Make the settings file, then put your database name and password in `.env`:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+   To run without a mail server, set `MAIL_MAILER=log`.
+
+3. Make the tables and the sample data:
+
+   ```bash
+   php artisan migrate --seed
+   php artisan db:seed --class=DemoSeeder
+   php artisan storage:link
+   ```
+
+4. Start it:
+
+   ```bash
+   php artisan serve
+   ```
+
+Open `http://localhost:8000`. The admin panel is at `/admin`.
+
+The sample users are `demo@example.com` (tourist) and `staff@example.com` (ticket staff), with the password `password`. The admin user is in `database/seeders/UsersTableSeeder.php`. Change these before you put the site online.
+
+## Tests
 
 ```bash
-cd superduper-filament-starter-kit
-cp .env.example .env
+php artisan test
 ```
 
-Run migration & seeder:
+The tests use a temporary SQLite database, so your data is safe. They also run on GitHub with every push.
 
-```bash
-php artisan migrate
-php artisan db:seed
-```
+## Limits
 
-<p align="center">or</p>
+- Payment is a demo. The card is not charged, and tickets are made without paying.
+- Ticket types have a discount in the database, but the price does not use it yet.
+- Booking confirmation emails are not sent yet.
+- The QR picture is made by an outside service (`api.qrserver.com`). It gets only the encrypted text.
 
-```bash
-php artisan migrate:fresh --seed
-```
+## Credits
 
-Generate key:
+The admin panel started from the [SuperDuper Filament Starter Kit](https://github.com/riodwanto/superduper-filament-starter-kit) by Rio Dewanto P.
 
-```bash
-php artisan key:generate
-```
+## License
 
-Run :
-
-```bash
-npm run dev
-OR
-npm run build
-```
-
-```bash
-php artisan serve
-```
-
-Now you can access with `/admin` path, using:
-
-```bash
-email: superadmin@starter-kit.com
-password: superadmin
-```
-
-#### Performance
-
-*It's recommend to run below command as suggested in [Filament Documentation](https://filamentphp.com/docs/3.x/panels/installation#improving-filament-panel-performance) for improving panel perfomance.*
-
-```bash
-php artisan icons:cache
-```
-
-Please see this [Improving Filament panel performance](https://filamentphp.com/docs/3.x/panels/installation#improving-filament-panel-performance) documentation for further improvement
-
-#### Language Generator
-
-This project include lang generator.
-
-```bash
-php artisan superduper:lang-translate [from] [to]
-```
-
-Generator will look up files inside folder `[from]`. Get all variables inside the file; create a file and translate using `translate.googleapis.com`.
-
-This is what the translation process looks like.
-
-```bash
-❯ php artisan superduper:lang-translate en fr es
-
- 🔔 Translate to 'fr'
- 3/3 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100% -- ✅
-
- 🔔 Translate to 'es'
- 1/3 [▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░]  33% -- 🔄 Processing: page.php
-```
-
-##### Usage example
-
-- Single output
-
-```bash
-php artisan superduper:lang-translate en fr
-```
-
-- Multiple output
-
-```bash
-php artisan superduper:lang-translate en es ar fr pt-PT pt-BR zh-CN zh-TW
-```
-
-###### If you are using json translation
-
-```bash
-php artisan superduper:lang-translate en fr --json
-```
-
-#### Plugins
-
-These are [Filament Plugins](https://filamentphp.com/plugins) use for this project.
-
-| **Plugin**                                                                                          | **Author**                                          |
-| :-------------------------------------------------------------------------------------------------- | :-------------------------------------------------- |
-| [Filament Spatie Media Library](https://github.com/filamentphp/spatie-laravel-media-library-plugin) | [Filament Official](https://github.com/filamentphp)   |
-| [Filament Spatie Settings](https://github.com/filamentphp/spatie-laravel-settings-plugin)           | [Filament Official](https://github.com/filamentphp)   |
-| [Filament Spatie Tags](https://github.com/filamentphp/spatie-laravel-tags-plugin)                   | [Filament Official](https://github.com/filamentphp)   |
-| [Shield](https://github.com/bezhanSalleh/filament-shield)                                           | [bezhansalleh](https://github.com/bezhansalleh)     |
-| [Exceptions](https://github.com/bezhansalleh/filament-exceptions)                                   | [bezhansalleh](https://github.com/bezhansalleh)     |
-| [Breezy](https://github.com/jeffgreco13/filament-breezy)                                            | [jeffgreco13](https://github.com/jeffgreco13)       |
-| [Logger](https://github.com/z3d0x/filament-logger)                                                  | [z3d0x](https://github.com/z3d0x)                   |
-| [Ace Code Editor](https://github.com/riodwanto/filament-ace-editor)                                 | [riodwanto](https://github.com/riodwanto)           |
-| [Filament Record Navigation Plugin](https://github.com/josespinal/filament-record-navigation)       | [josespinal](https://github.com/josespinal)         |
-| [Filament media manager](https://github.com/tomatophp/filament-media-manager)                       | [tomatophp](https://github.com/tomatophp)           |
-| [Filament Menu Builder](https://github.com/datlechin/filament-menu-builder)                         | [datlechin](https://github.com/datlechin)           |
-
-#### Plugins Recommendation
-
-Other recommendations for your starter, in my personal opinion:
-
-- [Rupadana - API Resources](https://filamentphp.com/plugins/rupadana-api-service) : Generate API for your Resources.
-- [Bezhan Salleh - Language Switch](https://filamentphp.com/plugins/bezhansalleh-language-switch) : Zero config Language Switcher plugin for Filament Panels.
-- [Kenepa - Resource Lock](https://filamentphp.com/plugins/kenepa-resource-lock) : Resource locking when other user begins editing a resource.
-- [Ralph J. Smit - Components](https://filamentphp.com/plugins/ralphjsmit-components) : A collection of handy components.
-- [Tapp Network - Laravel Auditing](https://filamentphp.com/plugins/tapp-network-laravel-auditing) : Resource locking when other user begins editing a resource.
-- [Shuvro Roy - Spatie Laravel Health](https://filamentphp.com/plugins/shuvroroy-spatie-laravel-health) : Health monitoring for Filament.
-
-<a href="https://buymeacoffee.com/riodewanto" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
-
-### License
-
-Filament Starter is provided under the [MIT License](LICENSE.md).
-
-If you discover a bug, please [open an issue](https://github.com/riodwanto/superduper-filament-starter-kit/issues).
+MIT. See [LICENSE](LICENSE).
