@@ -8,6 +8,8 @@ Visitors can browse attractions, book tickets and write reviews. Staff manage th
 
 ## Demo
 
+https://github.com/user-attachments/assets/3db14714-cd37-4d75-8ad7-2cbc6b22f4a0
+
 [Watch the demo video](docs/demo.mp4)
 
 ## What it does
