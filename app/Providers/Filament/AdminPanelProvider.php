@@ -40,7 +40,7 @@ class AdminPanelProvider extends PanelProvider
             ->emailVerification(EmailVerification::class)
             ->favicon('images/logo.ico')
             ->brandName('Massar')
-            ->brandLogo('images/massar-log.png')
+            ->brandLogo(fn () => asset('images/logo.png'))
             ->brandLogoHeight(fn (GeneralSettings $settings) => $settings->brand_logoHeight)
             ->colors(fn (GeneralSettings $settings) => $settings->site_theme)
             ->databaseNotifications()

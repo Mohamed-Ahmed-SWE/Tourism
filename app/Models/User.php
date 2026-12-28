@@ -122,7 +122,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
         }
 
         // Attraction staff can only verify tickets for attractions they are assigned to
-        if ($this->hasRole('attraction_staff')) {
+        if ($this->hasRole(['Attraction_Staff', 'attraction_staff'])) {
             return $this->attractionStaff()
                 ->where('attraction_id', $attractionId)
                 ->exists();

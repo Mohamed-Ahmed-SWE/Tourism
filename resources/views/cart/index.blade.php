@@ -19,11 +19,15 @@
                     <div class="w-full md:w-3/4">
                         <div class="flex justify-between items-start mb-2">
                             <h3 class="text-xl font-bold text-gray-600">{{ $attraction['title'] }}</h3>
-                            <a href="{{ route('cart.remove', $attraction['slug']) }}" class="text-red-500 hover:text-red-700" onclick="return confirm('Are you sure you want to remove this attraction from your cart?')">
+                            <form action="{{ route('cart.remove', $attraction['cart_item_id']) }}" method="POST" onsubmit="return confirm('Are you sure you want to remove this attraction from your cart?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-red-500 hover:text-red-700" aria-label="Remove">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
                                 </svg>
-                            </a>
+                            </button>
+                            </form>
                         </div>
                         <div class="flex items-center gap-1 mb-2">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
@@ -42,10 +46,10 @@
                             <div class="text-sm text-gray-500">
                                 <span class="font-medium">Price:</span> {{ $attraction['price'] }}£E/person
                             </div>
-                            <form action="{{ route('cart.update', $attraction['slug']) }}" method="POST" class="flex items-center gap-2">
+                            <form action="{{ route('cart.update', $attraction['cart_item_id']) }}" method="POST" class="flex items-center gap-2">
                                 @csrf
-                                <label for="quantity-{{ $attraction['slug'] }}" class="text-sm text-gray-500 font-medium">Guests:</label>
-                                <select name="quantity" id="quantity-{{ $attraction['slug'] }}" class="p-1 border border-gray-200 rounded-md text-sm" onchange="this.form.submit()">
+                                <label for="quantity-{{ $attraction['cart_item_id'] }}" class="text-sm text-gray-500 font-medium">Guests:</label>
+                                <select name="quantity" id="quantity-{{ $attraction['cart_item_id'] }}" class="p-1 border border-gray-200 rounded-md text-sm" onchange="this.form.submit()">
                                     @for($i = 1; $i <= 10; $i++)
                                         <option value="{{ $i }}" {{ $attraction['quantity'] == $i ? 'selected' : '' }}>{{ $i }}</option>
                                     @endfor
@@ -66,12 +70,16 @@
                     </svg>
                     Continue Shopping
                 </a>
-                <a href="{{ route('cart.clear') }}" class="text-red-500 hover:text-red-700 flex items-center" onclick="return confirm('Are you sure you want to clear your entire cart?')">
+                <form action="{{ route('cart.clear') }}" method="POST" onsubmit="return confirm('Are you sure you want to clear your entire cart?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="text-red-500 hover:text-red-700 flex items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
                     </svg>
                     Clear Cart
-                </a>
+                </button>
+                </form>
             </div>
         </div>
         

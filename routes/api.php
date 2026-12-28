@@ -15,8 +15,8 @@ use App\Http\Controllers\Api\CartController;
 // });
 
 
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 
 
 Route::group(['middleware'=>'api'], function () {
@@ -27,14 +27,12 @@ Route::group(['middleware'=>'api'], function () {
     Route::get('/articles/{id}', [ArticleController::class, 'show']);
 
     Route::get('/categories', [AttractionController::class, 'getCategories']);
-    Route::get('/home', [AttractionController::class, 'homeApi']);
     Route::get('/attractions', [AttractionController::class, 'indexApi']);
     Route::get('/attractions/{slug}', [AttractionController::class, 'showApi']);
     Route::get('/category/{category}', [AttractionController::class, 'byCategoryApi']);
     Route::get('/search', [AttractionController::class, 'searchApi']);
     Route::get('/booking/{attraction}', [AttractionController::class, 'bookingFormApi']);
     Route::post('/payment/{attraction}', [AttractionController::class, 'paymentFormApi']);
-    Route::post('/process-booking/{attraction}', [AttractionController::class, 'processBookingApi']);
     
     Route::get('/attractions/{slug}/reviews', [AttractionController::class, 'reviews']);
     Route::get('/home', [HomeController::class, 'indexApi']);

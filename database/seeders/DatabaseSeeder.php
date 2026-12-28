@@ -24,6 +24,11 @@ class DatabaseSeeder extends Seeder
             BlogPostsTableSeeder::class,
         ]);
 
-        Artisan::call('shield:generate --all');
+        // Only add the permissions: the policy files are already in app/Policies
+        Artisan::call('shield:generate', [
+            '--all' => true,
+            '--option' => 'permissions',
+            '--panel' => 'admin',
+        ]);
     }
 }

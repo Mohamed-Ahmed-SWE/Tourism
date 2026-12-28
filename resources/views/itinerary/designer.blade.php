@@ -202,6 +202,7 @@
             <div class="mb-6">
                 <form action="{{ route('itinerary.update') }}" method="POST" class="space-y-4">
                     @csrf
+                    <input type="hidden" name="itinerary_uuid" value="{{ $itinerary->uuid }}">
                     <div>
                         <label class="block text-gray-600 text-sm mb-1">Name</label>
                         <input type="text" name="name" value="{{ $itinerary->name }}" class="w-full p-2 border border-gray-200 rounded-md text-sm">

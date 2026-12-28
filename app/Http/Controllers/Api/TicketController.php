@@ -173,6 +173,7 @@ class TicketController extends Controller
                     'phone_number' => $ticket->PhoneNumber,
                     'state' => $ticket->state
                 ],
+                'attraction' => $attractionData,
                 'qrImageUrl' => $qrImageUrl,
                 'ticket_type' => $ticketType ? [
                     'id' => $ticketType->id,
@@ -289,14 +290,22 @@ class TicketController extends Controller
         // If we get here, the ticket is valid
         // Mark the ticket as used
         
-        $ticket->attractionStaffId = $request->user()->id; // Assuming the user is the attraction staff
-        $ticket->state = 'used';
-        $ticket->save();
+        // Update only if it is still valid, so two scans at the same moment cannot both pass
+        $marked = Ticket::where('id', $ticket->id)
+            ->where('state', 'valid')
+            ->update(['AttractionStaffId' => $user->id, 'state' => 'used']);
+
+        if (!$marked) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Ticket already used or invalid'
+            ], 400);
+        }
         
         return response()->json([
             'valid' => true,
             'guestsAllowed' => $ticket->Quantity,
-            'guestType' => $ticket->TicketTypesId,
+            'guestType' => $ticket->ticketType?->Title,
             'message' => 'Valid ticket'
         ], 200);
     }

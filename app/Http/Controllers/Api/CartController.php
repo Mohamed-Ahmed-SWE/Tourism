@@ -10,6 +10,7 @@ use App\Models\CartItem;
 use App\Models\Ticket;
 use App\Models\TicketType;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -116,7 +117,7 @@ class CartController extends Controller
         // Validate request
         $validated = $request->validate([
             'attraction_id' => 'required|exists:attractions,id',
-            'date' => 'required|date',
+            'date' => 'required|date|after_or_equal:today',
             'time' => 'required|string',
             'quantity' => 'required|integer|min:1',
             'ticket_type_id' => 'required|exists:ticket_types,id',
@@ -184,7 +185,7 @@ class CartController extends Controller
 
         // Validate request
         $validated = $request->validate([
-            'date' => 'sometimes|date',
+            'date' => 'sometimes|date|after_or_equal:today',
             'time' => 'sometimes|string',
             'quantity' => 'sometimes|integer|min:1',
             'ticket_type_id' => 'sometimes|exists:ticket_types,id',
@@ -322,10 +323,19 @@ class CartController extends Controller
             ], 400);
         }
         
+        if ($cartItems->contains(fn ($item) => $item->date < today()->toDateString())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'A visit date in your cart has passed. Please change it or remove it.',
+            ], 422);
+        }
+
         $createdTickets = [];
         $ticketsCreated = 0;
         
         // Create a ticket for each cart item
+        DB::beginTransaction();
+
         foreach ($cartItems as $item) {
             $attraction = Attraction::find($item->attraction_id);
             if (!$attraction) {
@@ -356,6 +366,7 @@ class CartController extends Controller
         // Clear the cart after successful checkout if tickets were created
         if ($ticketsCreated > 0) {
             CartItem::where('user_id', Auth::id())->delete();
+            DB::commit();
             
             return response()->json([
                 'success' => true,
@@ -366,6 +377,7 @@ class CartController extends Controller
                 ]
             ]);
         } else {
+            DB::rollBack();
             return response()->json([
                 'success' => false,
                 'message' => 'Could not process checkout',

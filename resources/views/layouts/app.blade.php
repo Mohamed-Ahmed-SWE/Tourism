@@ -76,7 +76,7 @@
     <header class="flex justify-between items-center mb-8">
         <div class="flex items-center gap-2">
             <a href="{{ route('home') }}">
-                <img src="images/massar-log.png" alt="Massar Logo" class="h-12">
+                <img src="{{ asset('images/logo.png') }}" alt="Massar Logo" class="h-12">
             </a>
             <h1 class="text-2xl font-bold text-[#4b4f29]">Massar</h1>
         </div>
@@ -161,7 +161,7 @@
         </nav>
         
     
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-4 ml-6">
             @auth
                 <span class="text-gray-600">Welcome, {{ Auth::user()->firstname }}</span>
                 <!-- Profile Dropdown Link -->
@@ -176,6 +176,20 @@
             @endauth
         </div>
     </header>
+
+    <!-- Phone menu: the links above are hidden on small screens -->
+    <details class="md:hidden mb-6">
+        <summary class="btn-primary cursor-pointer inline-block">Menu</summary>
+        <nav class="flex flex-col gap-3 mt-4">
+            <a href="{{ route('home') }}" class="text-gray-600">Home</a>
+            <a href="{{ route('attractions.index') }}" class="text-gray-600">Attractions</a>
+            <a href="{{ route('articles.index') }}" class="text-gray-600">Articles</a>
+            <a href="{{ route('itineraries.index') }}" class="text-gray-600">Itineraries</a>
+            <a href="{{ route('cart.index') }}" class="text-gray-600">My Cart</a>
+            <a href="{{ route('tickets.index') }}" class="text-gray-600">My Tickets</a>
+            <a href="{{ route('profile.edit') }}" class="text-gray-600">Profile</a>
+        </nav>
+    </details>
     
 
     @if(session('success'))
@@ -196,7 +210,7 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div>
                 <div class="flex items-center gap-2 mb-4">
-                    <img src="{{ asset('images/massar-log.png') }}" alt="Massar Logo" class="h-12">
+                    <img src="{{ asset('images/logo.png') }}" alt="Massar Logo" class="h-12">
                     <h2 class="text-xl font-bold text-[#4b4f29]">Massar</h2>
                 </div>
                 <p class="text-sm text-gray-500 mb-4">Discover the wonders of Egypt with our curated attractions and experiences.</p>

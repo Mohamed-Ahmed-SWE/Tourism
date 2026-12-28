@@ -24,7 +24,6 @@
                 @csrf
 
                 <!-- Hidden inputs for Stripe -->
-                <input type="hidden" name="total" value="{{ $total }}">
                 <input type="hidden" name="stripeToken" id="stripe-token">
 
                 <div class="card p-6">
@@ -35,60 +34,10 @@
                             <label class="block text-gray-600 mb-1">Phone Number</label>
                             <input type="tel" name="PhoneNumber" class="w-full p-2 border border-gray-200 rounded-md" required>
                         </div>
-                        <div>
-                            <label class="block text-gray-600 mb-1">Booking Time</label>
-                            <input type="date" name="BookingTime" class="w-full p-2 border border-gray-200 rounded-md" required>
-                        </div>
                     </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label class="block text-gray-600 mb-1">Quantity</label>
-                            <input type="number" name="Quantity" class="w-full p-2 border border-gray-200 rounded-md" required>
-                        </div>
-                        <div>
-                            <label class="block text-gray-600 mb-1">Visit Date</label>
-                            <input type="date" name="VisitDate" class="w-full p-2 border border-gray-200 rounded-md" required>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label class="block text-gray-600 mb-1">AttractionStaffId</label>
-                            <input type="text" name="AttractionStaffId" class="w-full p-2 border border-gray-200 rounded-md" required>
-                        </div>
-                        <div>
-                            <label class="block text-gray-600 mb-1">attraction_id</label>
-                            <input type="text" name="AttractionId" value="{{ $attractions[0]['id'] ?? '' }}" class="w-full p-2 border border-gray-200 rounded-md" required>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label class="block text-gray-600 mb-1">Total Cost</label>
-                            <input type="number" name="TotalCost" step="0.01" class="w-full p-2 border border-gray-200 rounded-md" required>
-                        </div>
-                        <div>
-                            <label class="block text-gray-600 mb-1">State</label>
-                            <select name="state" class="w-full p-2 border border-gray-200 rounded-md">
-                                <option value="">Select</option>
-                                <option value="valid">Valid</option>
-                                <option value="not valid">Not Valid</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label class="block text-gray-600 mb-1">Ticket Type</label>
-                            <select name="TicketTypesId" class="w-full p-2 border border-gray-200 rounded-md bg-white" required>
-                                <option value="">Select Ticket Type</option>
-                                @foreach($ticketTypes as $ticketType)
-                                    <option value="{{ $ticketType->id }}">{{ $ticketType->Title }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
+                    @error('PhoneNumber')
+                        <p class="text-red-500 text-sm">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="card p-6">
@@ -108,7 +57,7 @@
                                 </div>
                                 <div>
                                     <h3 class="font-bold text-gray-700">Credit/Debit Card</h3>
-                                    <p class="text-sm text-gray-500">Pay securely with your credit or debit card</p>
+                                    <p class="text-sm text-gray-500">Demo project: the card is not charged</p>
 
                                     <label for="card-element" class="block text-gray-700 mb-1 mt-4">Card Details</label>
                                     <div id="card-element" class="p-3 border border-gray-300 rounded-md bg-white" style="width: 100%"></div>
@@ -168,7 +117,8 @@
 
     <script src="https://js.stripe.com/v3/"></script>
     <script type="text/javascript">
-        var stripe = Stripe('{{ env('STRIPE_KEY') }}');
+        @if(config('services.stripe.key'))
+        var stripe = Stripe('{{ config('services.stripe.key') }}');
         var elements = stripe.elements();
         var card = elements.create('card');
         card.mount('#card-element');
@@ -181,6 +131,7 @@
                 displayError.textContent = '';
             }
         });
+        @endif
 
         function createToken() {
             // stripe.createToken(card).then(function(result) {
@@ -196,7 +147,8 @@
             // });
             //Use these to bypass the stripe token generation
             var form = document.getElementById('stripe-form');
-            form.submit();
+            // requestSubmit checks the required fields first, submit() does not
+            form.requestSubmit();
         }
     </script>
 @endsection

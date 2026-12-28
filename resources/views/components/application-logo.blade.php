@@ -1,2 +1,2 @@
-<img src="/images/logo.svg" {{ $attributes }} alt="TravelEgypt Logo">
+<img src="/images/logo.png" {{ $attributes }} alt="Massar Logo">
 

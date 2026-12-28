@@ -17,7 +17,7 @@ class BlockTouristFromFilament
     {
         $user = auth()->user();
     
-        if (!$user || $user && ($user->hasRole('Tourist') || $user->roles->isEmpty())) {
+        if (!$user || $user && ($user->hasRole(['Tourist', 'tourist']) || $user->roles->isEmpty())) {
             abort(404);
         }
     

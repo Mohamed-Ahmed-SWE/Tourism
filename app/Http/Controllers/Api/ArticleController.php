@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 
 class ArticleController extends Controller
@@ -15,7 +16,7 @@ class ArticleController extends Controller
      */
     public function index()
     {
-        $articles = Article::with(['admin:id,name', 'attractions:id,AttractionName,City,Img'])
+        $articles = Article::with(['admin:id,firstname,lastname', 'attractions:id,AttractionName,City,Img'])
             ->latest()
             ->get();
             
@@ -34,7 +35,7 @@ class ArticleController extends Controller
     public function show($id)
     {
         try {
-            $article = Article::with(['admin:id,name', 'attractions:id,AttractionName,City,Img'])
+            $article = Article::with(['admin:id,firstname,lastname', 'attractions:id,AttractionName,City,Img'])
                 ->findOrFail($id);
             
             return response()->json([
@@ -57,11 +58,12 @@ class ArticleController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Article::class);
+
         $validated = $request->validate([
-            'ArticleHeading' => 'required|string|max:255',
+            'ArticleHeading' => 'required|string|max:100',
             'ArticleBody' => 'required|string',
-            'Img' => 'nullable|string',
-            'AdminId' => 'required|integer|exists:users,id',
+            'Img' => 'required|string|max:255',
             'attractions' => 'nullable|array',
             'attractions.*' => 'integer|exists:attractions,id',
         ]);
@@ -69,8 +71,8 @@ class ArticleController extends Controller
         $article = Article::create([
             'ArticleHeading' => $validated['ArticleHeading'],
             'ArticleBody' => $validated['ArticleBody'],
-            'Img' => $validated['Img'] ?? null,
-            'AdminId' => $validated['AdminId'],
+            'Img' => $validated['Img'],
+            'AdminId' => $request->user()->id,
         ]);
         
         // Attach attractions if provided
@@ -80,7 +82,7 @@ class ArticleController extends Controller
         
         return response()->json([
             'success' => true,
-            'data' => $article->load(['admin:id,name', 'attractions:id,AttractionName,City,Img']),
+            'data' => $article->load(['admin:id,firstname,lastname', 'attractions:id,AttractionName,City,Img']),
             'message' => 'Article created successfully',
         ], 201);
     }
@@ -96,12 +98,12 @@ class ArticleController extends Controller
     {
         try {
             $article = Article::findOrFail($id);
+            $this->authorize('update', $article);
             
             $validated = $request->validate([
-                'ArticleHeading' => 'sometimes|required|string|max:255',
+                'ArticleHeading' => 'sometimes|required|string|max:100',
                 'ArticleBody' => 'sometimes|required|string',
                 'Img' => 'nullable|string',
-                'AdminId' => 'sometimes|required|integer|exists:users,id',
                 'attractions' => 'nullable|array',
                 'attractions.*' => 'integer|exists:attractions,id',
             ]);
@@ -110,7 +112,6 @@ class ArticleController extends Controller
                 'ArticleHeading' => $validated['ArticleHeading'] ?? $article->ArticleHeading,
                 'ArticleBody' => $validated['ArticleBody'] ?? $article->ArticleBody,
                 'Img' => $validated['Img'] ?? $article->Img,
-                'AdminId' => $validated['AdminId'] ?? $article->AdminId,
             ]);
             
             // Sync attractions if provided
@@ -120,10 +121,10 @@ class ArticleController extends Controller
             
             return response()->json([
                 'success' => true,
-                'data' => $article->fresh()->load(['admin:id,name', 'attractions:id,AttractionName,City,Img']),
+                'data' => $article->fresh()->load(['admin:id,firstname,lastname', 'attractions:id,AttractionName,City,Img']),
                 'message' => 'Article updated successfully',
             ]);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Article not found',
@@ -141,13 +142,14 @@ class ArticleController extends Controller
     {
         try {
             $article = Article::findOrFail($id);
+            $this->authorize('delete', $article);
             $article->delete();
             
             return response()->json([
                 'success' => true,
                 'message' => 'Article deleted successfully',
             ]);
-        } catch (\Exception $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Article not found',

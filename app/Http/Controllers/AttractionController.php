@@ -187,7 +187,7 @@ public function index(Request $request)
 }    public function show($slug)
     {
         $attractions = $this->getAttractions();
-        $attraction = $attractions[$slug];
+        $attraction = $attractions[$slug] ?? null;
         
         if (!isset($attraction)) {
             abort(404); //TODO: Handle 404 error

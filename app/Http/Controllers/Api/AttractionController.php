@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api; 
 
+use App\Http\Controllers\AttractionController as WebAttractionController;
+use Illuminate\Validation\ValidationException;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -55,6 +57,7 @@ public function getAttractions(Request $request = null)
     }
     
     $attractions = $query->get();
+    $reviewStats = (new WebAttractionController())->getMultipleAttractionReviewStats($attractions->pluck('id')->toArray());
     
     $formattedAttractions = [];
     
@@ -120,8 +123,8 @@ public function getAttractions(Request $request = null)
             'title' => $attraction->AttractionName,
             'slug' => $slug,
             'price' => $attraction->EntryFee,
-            'rating' => rand(4, 5) . '.' . rand(0, 9), // Generate random rating for now
-            'reviewCount' => rand(1000, 10000), // Generate random review count for now
+            'rating' => $reviewStats[$attraction->id]['average_rating'],
+            'reviewCount' => $reviewStats[$attraction->id]['review_count'],
             'description' => strip_tags(Str::markdown($attraction->Description)),
             'longDescription' => strip_tags(Str::markdown($attraction->Description)),
             'image' => $attraction->Img ? '/storage/' . $attraction->Img : ($galleryImages[0] ?? '/images/placeholder.jpg'),
@@ -216,11 +219,13 @@ public function homeApi()
                 'categories' => $categories
             ]
         ]);
+    } catch (ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
+        report($e);
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage(),
-            'trace' => $e->getTrace()
+            'message' => 'Something went wrong. Please try again.'
         ], 500);
     }
 }
@@ -242,11 +247,13 @@ public function indexApi(Request $request): JsonResponse
                 'categories' => $categories
             ]
         ]);
+    } catch (ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
+        report($e);
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage(),
-            'trace' => $e->getTrace()
+            'message' => 'Something went wrong. Please try again.'
         ], 500);
     }
 }
@@ -316,11 +323,13 @@ public function showApi($slug): JsonResponse
                 'categories' => $categories
             ]
         ]);
+    } catch (ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
+        report($e);
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage(),
-            'trace' => $e->getTrace()
+            'message' => 'Something went wrong. Please try again.'
         ], 500);
     }
 }
@@ -367,11 +376,13 @@ public function byCategoryApi($category): JsonResponse
                 'categories' => $categories
             ]
         ]);
+    } catch (ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
+        report($e);
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage(),
-            'trace' => $e->getTrace()
+            'message' => 'Something went wrong. Please try again.'
         ], 500);
     }
 }
@@ -405,11 +416,13 @@ public function searchApi(Request $request): JsonResponse
                 'categories' => $categories
             ]
         ]);
+    } catch (ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
+        report($e);
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage(),
-            'trace' => $e->getTrace()
+            'message' => 'Something went wrong. Please try again.'
         ], 500);
     }
 }
@@ -437,11 +450,13 @@ public function bookingFormApi($attraction): JsonResponse
                 'categories' => $categories
             ]
         ]);
+    } catch (ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
+        report($e);
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage(),
-            'trace' => $e->getTrace()
+            'message' => 'Something went wrong. Please try again.'
         ], 500);
     }
 }
@@ -488,66 +503,18 @@ public function paymentFormApi(Request $request, $attraction): JsonResponse
                 ]
             ]
         ]);
+    } catch (ValidationException $e) {
+        throw $e;
     } catch (\Exception $e) {
+        report($e);
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage(),
-            'trace' => $e->getTrace()
+            'message' => 'Something went wrong. Please try again.'
         ], 500);
     }
 }
 
 
-public function processBookingApi(Request $request, $attraction):JsonResponse
-{
-    try {
-        // Validate payment details
-        $validated = $request->validate([
-            'payment_method' => 'required|string',
-            'date' => 'required|date',
-            'time' => 'required',
-            'guests' => 'required|integer|min:1',
-            // Add more validation rules for payment details based on the selected payment method
-            'card_number' => 'required_if:payment_method,credit_card',
-            'expiry_date' => 'required_if:payment_method,credit_card',
-            'cvv' => 'required_if:payment_method,credit_card',
-            'cardholder_name' => 'required_if:payment_method,credit_card',
-            'country' => 'required',
-            'address' => 'required',
-            'city' => 'required',
-            'postal_code' => 'required',
-            'terms' => 'required',
-        ]);
-        
-        // Simulate successful payment (In a real app, integrate with a payment gateway)
-        $paymentStatus = 'success'; // Simulated payment status
-        
-        // If payment is successful
-        if ($paymentStatus === 'success') {
-            return response()->json([
-                'success' => true,
-                'message' => 'Your booking has been confirmed! Payment was successful. Please check your email for confirmation details.',
-                'data' => [
-                    'attraction' => $this->getAttractions()[$attraction], // Assuming you have a method to get attraction details
-                    'booking_details' => $validated,
-                ]
-            ]);
-        }
-        
-        // In case of payment failure
-        return response()->json([
-            'success' => false,
-            'message' => 'Payment failed. Please try again.',
-        ], 400);
-        
-    } catch (\Exception $e) {
-        return response()->json([
-            'success' => false,
-            'message' => $e->getMessage(),
-            'trace' => $e->getTrace()
-        ], 500);
-    }
-}
 public function reviews($slug)
 {
     // Find attraction by slug
@@ -570,7 +537,6 @@ public function reviews($slug)
             'tourist' => $review->tourist ? [
                 'id' => $review->tourist->id,
                 'name' => $review->tourist->name,
-                'email' => $review->tourist->email,
             ] : null,
             'created_at' => $review->created_at->toDateTimeString()
         ];
@@ -629,7 +595,6 @@ public function addReview(Request $request, $slug)
         'tourist' => $review->tourist ? [
             'id' => $review->tourist->id,
             'name' => $review->tourist->name,
-            'email' => $review->tourist->email,
         ] : null,
         'created_at' => $review->created_at->toDateTimeString()
     ];

@@ -37,10 +37,8 @@ class ItineraryController extends Controller
         
         // If itinerary exists but doesn't belong to current user
         if ($itinerary && $itinerary->user_id !== Auth::id()) {
-            return view('itinerary.copy-prompt', [
-                'itinerary' => $itinerary,
-                'categories' => $attractionController->getCategories(),
-            ]);
+            // Its page has the "Copy to My Itineraries" button
+            return redirect()->route('itineraries.show', $itinerary->uuid);
         }
         
         // If itinerary doesn't exist, create a new one
@@ -80,6 +78,10 @@ class ItineraryController extends Controller
         
         // Find the original itinerary
         $originalItinerary = Itinerary::where('uuid', $uuid)->firstOrFail();
+
+        if (!$originalItinerary->public && $originalItinerary->user_id !== Auth::id()) {
+            abort(403, 'This itinerary is private.');
+        }
         
         // Create a new itinerary with the same details but new UUID
         $newItinerary = new Itinerary([
@@ -205,10 +207,10 @@ class ItineraryController extends Controller
         ]);
         
         // Find the itinerary item
-        $itinerary = $this->getOrCreateItinerary();
         $item = ItineraryItem::where('uuid', $uuid)
-            ->where('itinerary_id', $itinerary->uuid)
+            ->whereIn('itinerary_id', Itinerary::where('user_id', Auth::id())->select('uuid'))
             ->firstOrFail();
+        $itinerary = Itinerary::findOrFail($item->itinerary_id);
         
         // Get all items in this itinerary to determine dates
         $items = ItineraryItem::where('itinerary_id', $itinerary->uuid)->get();
@@ -242,7 +244,7 @@ class ItineraryController extends Controller
     public function removeAttraction($uuid)
     {
         $item = ItineraryItem::where('uuid', $uuid)
-            ->where('itinerary_id', $this->getOrCreateItinerary()->uuid)
+            ->whereIn('itinerary_id', Itinerary::where('user_id', Auth::id())->select('uuid'))
             ->firstOrFail();
             
         $item->delete();
@@ -261,9 +263,16 @@ class ItineraryController extends Controller
             'description' => 'nullable|string',
             'type_id' => 'required|exists:itinerary_types,id',
             'public' => 'boolean',
+            'itinerary_uuid' => 'nullable|string',
         ]);
         
-        $itinerary = $this->getOrCreateItinerary();
+        $itinerary = $request->filled('itinerary_uuid')
+            ? Itinerary::where('uuid', $validated['itinerary_uuid'])->where('user_id', Auth::id())->firstOrFail()
+            : $this->getOrCreateItinerary();
+
+        unset($validated['itinerary_uuid']);
+        // An unchecked box is not sent by the browser, so it means "private"
+        $validated['public'] = $request->boolean('public');
         $itinerary->update($validated);
         
         return redirect()->route('itinerary.designer', $itinerary->uuid)
@@ -532,10 +541,10 @@ class ItineraryController extends Controller
         }
         
         // Filter by search query if requested
-        if ($request->has('query') && $request->query) {
+        if ($request->filled('query')) {
             $query->where(function($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->query . '%')
-                  ->orWhere('description', 'like', '%' . $request->query . '%');
+                $q->where('name', 'like', '%' . $request->input('query') . '%')
+                  ->orWhere('description', 'like', '%' . $request->input('query') . '%');
             });
         }
             
@@ -561,7 +570,7 @@ class ItineraryController extends Controller
             'itineraryTypes' => $itineraryTypes,
             'categories' => $attractionController->getCategories(),
             'currentType' => $request->type,
-            'query' => $request->query
+            'query' => $request->input('query')
         ]);
     }
 
@@ -590,10 +599,10 @@ class ItineraryController extends Controller
         }
         
         // Filter by search query if requested
-        if ($request->has('query') && $request->query) {
+        if ($request->filled('query')) {
             $query->where(function($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->query . '%')
-                  ->orWhere('description', 'like', '%' . $request->query . '%');
+                $q->where('name', 'like', '%' . $request->input('query') . '%')
+                  ->orWhere('description', 'like', '%' . $request->input('query') . '%');
             });
         }
             
@@ -619,7 +628,7 @@ class ItineraryController extends Controller
             'itineraryTypes' => $itineraryTypes,
             'categories' => $attractionController->getCategories(),
             'currentType' => $request->type,
-            'query' => $request->query
+            'query' => $request->input('query')
         ]);
     }
     

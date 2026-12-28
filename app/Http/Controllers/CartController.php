@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Session;
 use App\Models\Ticket;
 use App\Models\TicketType;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Stripe\StripeClient;
@@ -61,6 +62,7 @@ class CartController extends Controller
                 
                 // If we found the attraction data, add it to the cart
                 if ($attractionData) {
+                    $attractionData['cart_item_id'] = $item->id;
                     $attractionData['quantity'] = $item->quantity;
                     $attractionData['date'] = $item->date;
                     $attractionData['time'] = $item->time;
@@ -102,7 +104,7 @@ public function add(Request $request, $slug)
         
         // Validate request
         $validated = $request->validate([
-            'date' => 'required|date',
+            'date' => 'required|date|after_or_equal:today',
             'time' => 'required|string',
             'quantity' => 'required|integer|min:1',
             'ticket_type_id' => 'required|exists:ticket_types,id',
@@ -166,6 +168,10 @@ public function add(Request $request, $slug)
         if (!$itinerary) {
             return redirect()->back()->with('error', 'Itinerary not found.');
         }
+
+        if (!$itinerary->public && $itinerary->user_id !== Auth::id()) {
+            abort(403, 'This itinerary is private.');
+        }
         
         // Get all itinerary items
         $itineraryItems = \App\Models\ItineraryItem::where('itinerary_id', $itinerary->uuid)->get();
@@ -176,8 +182,12 @@ public function add(Request $request, $slug)
         
         $addedItems = 0;
         $errors = [];
-        // dd($itineraryItems);
         foreach ($itineraryItems as $item) {
+            if ($item->date < today()->toDateString()) {
+                $errors[] = 'One of the visit dates has passed.';
+                continue;
+            }
+
             // Find the attraction
             $attraction = Attraction::find($item->attraction_id);
             
@@ -191,7 +201,7 @@ public function add(Request $request, $slug)
                 ->where('attraction_id', $attraction->id)
                 ->where('date', $item->date)
                 ->where('time', $item->time)
-                ->where('ticket_type_id', $item->ticket_type_id)
+                ->where('ticket_type_id', $item->TicketTypeId)
                 ->first();
             
             // Get attraction price
@@ -226,111 +236,38 @@ public function add(Request $request, $slug)
     /**
      * Update cart item quantity
      */
-    public function update(Request $request, $slug = null, $uuid = null)
+    public function update(Request $request, $id)
     {
-        // Check if the user is authenticated
-        if (!Auth::check()) {
-            return redirect()->route('login')->with('error', 'Please login to update your Cart.');
-        }
-
         $validated = $request->validate([
             'quantity' => 'required|integer|min:1',
         ]);
 
-        // For authenticated users, update from database
-        // If UUID is provided, use it. Otherwise, find by attraction slug
-        $query = CartItem::where('user_id', Auth::id());
-        
-        if ($uuid) {
-            $query->where('uuid', $uuid);
-        } elseif ($slug) {
-            // Find attraction by converting slug back to attraction name
-            $attraction = Attraction::all()->first(function ($attraction) use ($slug) {
-                return Str::slug($attraction->AttractionName) === $slug;
-            });
-            
-            if (!$attraction) {
-                return redirect()->route('cart.index')->with('error', 'Attraction not found.');
-            }
-            $query->where('attraction_id', $attraction->id);
-        } else {
-            // Neither slug nor UUID provided
-            return redirect()->route('cart.index')->with('error', 'Attraction identifier missing.');
-        }
-        
-        $cartItem = $query->first();
-        
-        if ($cartItem) {
-            // Get attraction data from AttractionController to get the correct price
-            $attraction = Attraction::find($cartItem->attraction_id);
-            if (!$attraction) {
-                return redirect()->route('cart.index')->with('error', 'Could not find attraction for cart item.');
-            }
-            
-            // Get price from AttractionController which has the correct price data
-            $attractionController = new AttractionController();
-            $allAttractions = $attractionController->getAttractions();
-            
-            // Try to get price from attractions data
-            $price = null;
-            if (isset($allAttractions[$slug])) {
-                $price = $allAttractions[$slug]['price'];
-            } else {
-                // Fallback to the stored price or default
-                $price = $cartItem->price ?? 0;
-            }
-            if (!$price) {
-                return redirect()->route('cart.index')->with('error', 'Could not determine price for cart item.');
-            }
-            
-            $cartItem->quantity = $validated['quantity'];
-            $cartItem->save();
-            
-            return redirect()->route('cart.index')->with('success', 'Cart updated!');
+        $cartItem = CartItem::where('user_id', Auth::id())->where('id', $id)->first();
+
+        if (!$cartItem) {
+            return redirect()->route('cart.index')->with('error', 'Attraction not found in your Cart.');
         }
 
-        return redirect()->route('cart.index')->with('error', 'Attraction not found in your Cart.');
+        $cartItem->quantity = $validated['quantity'];
+        $cartItem->save();
+
+        return redirect()->route('cart.index')->with('success', 'Cart updated!');
     }
 
     /**
      * Remove an attraction from the cart
      */
-    public function remove($identifierParam)
+    public function remove($id)
     {
-        // Check if the user is authenticated
-        if (!Auth::check()) {
-            return redirect()->route('login')->with('error', 'Please login to modify your Cart.');
+        $cartItem = CartItem::where('user_id', Auth::id())->where('id', $id)->first();
+
+        if (!$cartItem) {
+            return redirect()->route('cart.index')->with('error', 'Attraction not found in your Cart.');
         }
 
-        // For authenticated users, remove from database
-        // First check if $identifierParam is a UUID (assuming UUIDs have specific format)
-        $cartItem = null;
-        
-        // Try to find by UUID first
-        if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $identifierParam)) {
-            $cartItem = CartItem::where('user_id', Auth::id())
-                            ->where('uuid', $identifierParam)
-                            ->first();
-        } else {
-            // Try to find by attraction slug
-            $attraction = Attraction::all()->first(function ($attraction) use ($identifierParam) {
-                return Str::slug($attraction->AttractionName) === $identifierParam;
-            });
-            
-            if ($attraction) {
-                // Remove the first matching item by attraction_id
-                $cartItem = CartItem::where('user_id', Auth::id())
-                                ->where('attraction_id', $attraction->id)
-                                ->first();
-            }
-        }
-        
-        if ($cartItem) {
-            $cartItem->delete();
-            return redirect()->route('cart.index')->with('success', 'Attraction removed from your Cart.');
-        }
+        $cartItem->delete();
 
-        return redirect()->route('cart.index')->with('error', 'Attraction not found in your Cart.');
+        return redirect()->route('cart.index')->with('success', 'Attraction removed from your Cart.');
     }
 
     /**
@@ -396,11 +333,11 @@ public function add(Request $request, $slug)
                 }
                 
                 if ($attractionData) {
+                    $attractionData['cart_item_id'] = $item->id;
                     $attractionData['quantity'] = $item->quantity;
                     $attractionData['date'] = $item->date;
                     $attractionData['time'] = $item->time;
                     $attractionData['ticket_type_id'] = $item->ticket_type_id;
-                    $attractionData['cart_item_uuid'] = $item->uuid;
 
                     // Add review statistics
                     if (isset($reviewStats[$item->attraction_id])) {
@@ -444,7 +381,6 @@ public function add(Request $request, $slug)
         // Validate common fields
         $validated = $request->validate([
             'PhoneNumber' => 'required|string',
-            'state' => 'required|string',
         ]);
 
         $ticketsCreated = 0;
@@ -455,8 +391,14 @@ public function add(Request $request, $slug)
         if ($cartItems->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
+
+        if ($cartItems->contains(fn ($item) => $item->date < today()->toDateString())) {
+            return redirect()->route('cart.index')->with('error', 'A visit date in your cart has passed. Please remove it and add it again.');
+        }
             
         // Create a ticket for each cart item
+        DB::beginTransaction();
+
         foreach ($cartItems as $item) {
             $attraction = Attraction::find($item->attraction_id);
             if (!$attraction) {
@@ -476,7 +418,7 @@ public function add(Request $request, $slug)
                 'VisitDate' => $item->date,
                 'TimeSlot' => $item->time,
                 'PhoneNumber' => $validated['PhoneNumber'],
-                'state' => $validated['state'],
+                'state' => 'valid',
             ]);
             $ticketsCreated++;
         }
@@ -484,10 +426,12 @@ public function add(Request $request, $slug)
         // Clear the cart after successful checkout if tickets were created
         if ($ticketsCreated > 0) {
             CartItem::where('user_id', Auth::id())->delete(); // Clear user's cart
+            DB::commit();
             // Session::forget('cart'); // This was for guests, remove
             return redirect()->route('cart.confirmation')
                 ->with('success', 'Your bookings are complete! Created ' . $ticketsCreated . ' tickets.');
         } else {
+            DB::rollBack();
             // This case implies cart was not empty, but no tickets were created (e.g. all attractions not found)
             return redirect()->route('cart.index')
                          ->with('error', 'Could not process your booking. Please try again or contact support.');
@@ -523,10 +467,14 @@ public function add(Request $request, $slug)
      */
     public function store(Request $request)
     {
-        $stripe = new StripeClient(env("STRIPE_SECRET"));
+        $stripe = new StripeClient(config('services.stripe.secret'));
 
-        $charge = $stripe->charges->create([
-            'amount' => $request->total * 100,
+        // The total comes from the saved cart, never from the browser
+        $total = CartItem::with('attraction')->where('user_id', Auth::id())->get()
+            ->sum(fn ($item) => $item->attraction->EntryFee * $item->quantity);
+
+        $stripe->charges->create([
+            'amount' => (int) round($total * 100),
             'currency' => 'usd',
             'source' => $request->stripeToken,
             'description' => 'Payment from Massar.com',
