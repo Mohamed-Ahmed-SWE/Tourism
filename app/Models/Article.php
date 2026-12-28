@@ -14,7 +14,7 @@ class Article extends Model
     ] ;
     
     public function admin(){
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'AdminId');
     }
     public function attractions() {
         return $this->belongsToMany(Attraction::class, 'article_links', 'article_id', 'attraction_id');

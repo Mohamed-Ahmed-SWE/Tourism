@@ -11,6 +11,9 @@ use App\Http\Controllers\ArticlesController;
 use App\Http\Controllers\TicketController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home'); 
+// The old dashboard links lead to the home page
+Route::redirect('/dashboard', '/')->name('dashboard');
+
 // Public Articles routes
 Route::resource('articles', ArticlesController::class)->only(['index', 'show']);
 
@@ -38,16 +41,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/add/{slug}', [CartController::class, 'add'])->name('cart.add');
     Route::post('/cart/add-itinerary', [CartController::class, 'addItinerary'])->name('cart.add-itinerary');
-    Route::post('/cart/update/{slug}', [CartController::class, 'update'])->name('cart.update');
-    Route::get('/cart/remove/{slug}', [CartController::class, 'remove'])->name('cart.remove');
-    Route::get('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
+    Route::post('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+    Route::delete('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
     Route::get('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
     Route::post('/cart/process-checkout', [CartController::class, 'processCheckout'])->name('cart.process-checkout');
     Route::post('/cart/confirmation', [CartController::class, 'store'])->name('cart.store');
     Route::get('/cart/confirmation', [CartController::class, 'confirmation'])->name('cart.confirmation');
 
-    // Stripe 
-    Route::post('/cart/confirmation', [CartController::class, 'store'])->name('cart.store');
     
     // Ticket Routes
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
@@ -61,12 +62,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/itinerary/update-attraction/{uuid}', [ItineraryController::class, 'updateAttraction'])->name('itinerary.update-attraction');
     Route::delete('/itinerary/remove-attraction/{uuid}', [ItineraryController::class, 'removeAttraction'])->name('itinerary.remove-attraction');
     Route::post('/itinerary/update', [ItineraryController::class, 'updateItinerary'])->name('itinerary.update');
-    Route::get('/itinerary/copy/{uuid}', [ItineraryController::class, 'copyItinerary'])->name('itinerary.copy');
+    Route::post('/itinerary/copy/{uuid}', [ItineraryController::class, 'copyItinerary'])->name('itinerary.copy');
     
-    // Public Itineraries
-    Route::get('/itineraries', [ItineraryController::class, 'index'])->name('itineraries.index');
+    // The user's own itineraries
     Route::get('/my-itineraries', [ItineraryController::class, 'userItineraries'])->name('itineraries.my-itineraries');
-    Route::get('/itineraries/{uuid}', [ItineraryController::class, 'show'])->name('itineraries.show');
 });
 
 // Laravel Auth Routes 

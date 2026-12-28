@@ -1,10 +1,10 @@
 # Tourism API Documentation
 
-This document provides details about the API endpoints for the Tourism application, focusing on Tickets and Cart functionality.
+This document provides details about the API endpoints for the Tourism application, for the mobile app and other clients.
 
 ## Authentication
 
-All API endpoints require authentication unless stated otherwise.
+Send the token from login as `Authorization: Bearer <token>`. All endpoints need it unless stated otherwise. Login and register allow 10 tries a minute.
 
 - **Login**
   - POST `/api/login`
@@ -12,7 +12,7 @@ All API endpoints require authentication unless stated otherwise.
 
 - **Register**
   - POST `/api/register`
-  - Body: `{ "name": "User Name", "email": "user@example.com", "password": "password", "password_confirmation": "password" }`
+  - Body: `{ "username": "user", "firstname": "User", "lastname": "Name", "email": "user@example.com", "password": "password", "password_confirmation": "password" }`
 
 ## Ticket Endpoints
 
@@ -323,3 +323,40 @@ Returns the number of items in the cart.
     }
   }
   ```
+
+## Attraction Endpoints
+
+These are public, except adding a review.
+
+| Method | URL | What it does |
+|---|---|---|
+| GET | `/api/home` | Featured attractions, categories and banners |
+| GET | `/api/categories` | All categories |
+| GET | `/api/attractions` | All attractions. Filters: `categories[]`, `min_price`, `max_price`, `durations[]` |
+| GET | `/api/attractions/{slug}` | One attraction with its pictures and related places |
+| GET | `/api/category/{category}` | Attractions in one category |
+| GET | `/api/search?query=` | Search by name, description or location |
+| GET | `/api/booking/{slug}` | Attraction details for the booking page |
+| POST | `/api/payment/{slug}` | Price for `date`, `time` and `guests`, with 14% tax. It does not take money |
+| GET | `/api/attractions/{slug}/reviews` | Reviews of one attraction |
+| POST | `/api/attractions/{slug}/reviews` | Add a review: `rating` (1-5) and `comment`. Needs a token |
+
+## Article Endpoints
+
+| Method | URL | Who |
+|---|---|---|
+| GET | `/api/articles` | Everyone |
+| GET | `/api/articles/{id}` | Everyone |
+| POST | `/api/articles` | Users with the `create_article` permission |
+| PUT | `/api/articles/{id}` | Users with the `update_article` permission |
+| DELETE | `/api/articles/{id}` | Users with the `delete_article` permission |
+
+## Validate a Ticket
+
+- **URL**: `/api/validate-ticket`
+- **Method**: POST
+- **Who**: super admins, and staff assigned to the attraction
+- **Body**: `{ "encrypted_data": "text from the QR code" }`
+- **Response**: `{ "valid": true, "guestsAllowed": 2, "guestType": "student", "message": "Valid ticket" }`
+
+A ticket works once, and only on its visit date.

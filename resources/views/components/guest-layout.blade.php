@@ -35,7 +35,7 @@
         <div>
             <a href="/" class="flex items-center gap-2">
                 <!-- Direct reference to the logo image -->
-                <img src="{{ asset('images/massar-logo.png') }}" alt="Massar Logo" class="h-20">
+                <img src="{{ asset('images/logo.png') }}" alt="Massar Logo" class="h-20">
             </a>
         </div>
 

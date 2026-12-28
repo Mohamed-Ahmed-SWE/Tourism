@@ -34,11 +34,11 @@ class TicketResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('tourist.Email'),
+                TextColumn::make('tourist.email'),
                 TextColumn::make('Quantity'),
                 TextColumn::make('PhoneNumber'),
                 TextColumn::make('VisitDate'),
-                TextColumn::make('attraction.AttractionName'),
+                TextColumn::make('place.AttractionName'),
                 TextColumn::make('TotalCost'),
             ])
             ->filters([

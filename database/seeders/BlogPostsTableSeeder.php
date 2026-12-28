@@ -19,7 +19,7 @@ class BlogPostsTableSeeder extends Seeder
         $faker->addProvider(new HtmlProvider($faker));
 
         $authorIds = User::whereHas('roles', function ($query) {
-            $query->where('name', '=', 'author');
+            $query->whereIn('name', ['super_admin', 'admin']);
         })->pluck('id')->toArray();
 
         $categoryIds = Category::pluck('id')->toArray();

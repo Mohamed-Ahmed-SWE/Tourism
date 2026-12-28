@@ -81,11 +81,11 @@ class HomeController extends Controller
             ]
         ]);
     } catch (\Exception $e) {
+        report($e);
         // Return error message if any exception occurs
         return response()->json([
             'success' => false,
-            'message' => $e->getMessage(),
-            'trace' => $e->getTrace()
+            'message' => 'Something went wrong. Please try again.'
         ], 500);
     }
 }

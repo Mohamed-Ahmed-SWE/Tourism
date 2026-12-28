@@ -27,6 +27,7 @@ class Ticket extends Model
         'TicketTypesId',
         'AttractionStaffId',
         'VisitDate',
+        'TimeSlot',
         'TouristId',
     ];
     
@@ -39,11 +40,12 @@ class Ticket extends Model
     // A Ticket belongs to a Tourist
     public function tourist()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'TouristId');
     }
 
 
-    public function attraction()
+    // Not named attraction(): PHP mixes it up with the "Attraction" column
+    public function place()
     {
         return $this->belongsTo(Attraction::class, 'Attraction');
     }
@@ -55,7 +57,7 @@ class Ticket extends Model
     }
     public function ticketType()
     {
-        return $this->belongsTo(TicketType::class, 'TicketTypeId');
+        return $this->belongsTo(TicketType::class, 'TicketTypesId');
     }
     protected static function booted()
     {

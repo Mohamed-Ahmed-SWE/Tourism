@@ -81,48 +81,9 @@ class HomeController extends Controller
             $itinerary->stats = $itineraryController->calculateItineraryStats($itinerary->groupedItems, $allAttractions);
         }
         
-        // Get admin/official itineraries
-        // Find users with the 'admin' role (this will depend on your user roles structure)
-        // For now, let's get itineraries created by users with IDs 1 or 2 (assuming these are admin users)
-        $adminIds = ['05e740fd-8714-459e-b1d1-095266338a12', 2]; // This should be replaced with actual admin ID detection
-        
+        // Official itineraries are the ones made by admins
         $officialItineraries = Itinerary::with(['type', 'user', 'items.attraction'])
-            ->whereIn('user_id', $adminIds)
-            ->where('public', true)
-            ->latest()
-            ->take(3)
-            ->get();
-            
-        // Process official itineraries too
-        foreach ($officialItineraries as $itinerary) {
-            $itinerary->groupedItems = $itineraryController->getItineraryItemsByDay($itinerary, $allAttractions);
-            $itinerary->stats = $itineraryController->calculateItineraryStats($itinerary->groupedItems, $allAttractions);
-        }
-        
-        // Get most liked public itineraries
-        $mostLikedItineraries = Itinerary::with(['type', 'user', 'items.attraction'])
-            ->where('public', true)
-            ->orderBy('likes', 'desc')
-            ->take(3)
-            ->get();
-            
-        // Process itineraries to include first image and stats
-        $attractionController = new AttractionController();
-        $allAttractions = $attractionController->getAttractions();
-        
-        $itineraryController = new ItineraryController();
-        foreach ($mostLikedItineraries as $itinerary) {
-            $itinerary->groupedItems = $itineraryController->getItineraryItemsByDay($itinerary, $allAttractions);
-            $itinerary->stats = $itineraryController->calculateItineraryStats($itinerary->groupedItems, $allAttractions);
-        }
-        
-        // Get admin/official itineraries
-        // Find users with the 'admin' role (this will depend on your user roles structure)
-        // For now, let's get itineraries created by users with IDs 1 or 2 (assuming these are admin users)
-        $adminIds = ['05e740fd-8714-459e-b1d1-095266338a12', 2]; // This should be replaced with actual admin ID detection
-        
-        $officialItineraries = Itinerary::with(['type', 'user', 'items.attraction'])
-            ->whereIn('user_id', $adminIds)
+            ->whereHas('user.roles', fn ($query) => $query->whereIn('name', ['super_admin', 'admin']))
             ->where('public', true)
             ->latest()
             ->take(3)

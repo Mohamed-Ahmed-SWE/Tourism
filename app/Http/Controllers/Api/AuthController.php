@@ -35,7 +35,7 @@ class AuthController extends Controller
 {
     // Step 1: Validate request
     $validator = Validator::make($request->all(), [
-        'username' => 'required|string|max:255',
+        'username' => 'required|string|max:255|unique:users',
         'firstname'=> 'required|string|max:255',
         'lastname' => 'required|string|max:255',
         'email' => 'required|string|email|max:255|unique:users',
