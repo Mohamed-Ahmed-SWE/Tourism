@@ -104,6 +104,28 @@ The tests use a temporary SQLite database, so your data is safe. They also run o
 - Booking confirmation emails are not sent yet.
 - The QR picture is made by an outside service (`api.qrserver.com`). It gets only the encrypted text.
 
+## Team
+
+The website was made by the team of the [original repository](https://github.com/ZyadAsraf/Tourism):
+
+- Zyad Ashraf
+- Ali Yassin
+- Sana Elsayed
+- Kirellos
+- Simon Yassa
+
+## My part in this fork
+
+I am Mohamed Ahmed. I was not in the website team. I worked on the [mobile app](https://github.com/Mohamed-Ahmed-SWE/Tourism-project-mobile), which uses the API of this website. I forked the website to understand the API, and then I continued the work on it here:
+
+- Fixed the access checks, so only users with permission can change articles, trips and tickets
+- Fixed the cart, the checkout and the trip planner
+- Fixed the API: real ratings, clear errors, and no private emails in the reviews
+- Fixed the admin panel, which did not open
+- Added a menu for phones
+- Updated the libraries
+- Added tests, sample data, and this README with pictures and a video
+
 ## Credits
 
 The admin panel started from the [SuperDuper Filament Starter Kit](https://github.com/riodwanto/superduper-filament-starter-kit) by Rio Dewanto P.
