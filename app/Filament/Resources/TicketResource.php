@@ -38,7 +38,7 @@ class TicketResource extends Resource
                 TextColumn::make('Quantity'),
                 TextColumn::make('PhoneNumber'),
                 TextColumn::make('VisitDate'),
-                TextColumn::make('attraction.AttractionName'),
+                TextColumn::make('place.AttractionName'),
                 TextColumn::make('TotalCost'),
             ])
             ->filters([

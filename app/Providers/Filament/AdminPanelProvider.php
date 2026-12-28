@@ -38,7 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ->login(Login::class)
             ->passwordReset(RequestPasswordReset::class)
             ->emailVerification(EmailVerification::class)
-            ->favicon('images/logo.ico')
+            ->favicon(fn () => asset('images/logo.ico'))
             ->brandName('Massar')
             ->brandLogo(fn () => asset('images/logo.png'))
             ->brandLogoHeight(fn (GeneralSettings $settings) => $settings->brand_logoHeight)

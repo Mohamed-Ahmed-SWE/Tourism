@@ -230,6 +230,15 @@ class BookingTest extends TestCase
         $this->actingAs($this->user)->get('/admin')->assertNotFound();
     }
 
+    public function test_an_admin_can_open_the_tickets_page(): void
+    {
+        $this->ticket();
+        Permission::create(['name' => 'view_any_ticket', 'guard_name' => 'web']);
+        $this->user->assignRole(Role::create(['name' => 'admin', 'guard_name' => 'web'])->givePermissionTo('view_any_ticket'));
+
+        $this->actingAs($this->user)->get('/admin/tickets')->assertOk()->assertSee('Great Sphinx');
+    }
+
     public function test_itinerary_search_works(): void
     {
         $this->itinerary($this->user, true, 'Nile week');

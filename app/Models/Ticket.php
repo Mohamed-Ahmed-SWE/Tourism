@@ -44,7 +44,8 @@ class Ticket extends Model
     }
 
 
-    public function attraction()
+    // Not named attraction(): PHP mixes it up with the "Attraction" column
+    public function place()
     {
         return $this->belongsTo(Attraction::class, 'Attraction');
     }
